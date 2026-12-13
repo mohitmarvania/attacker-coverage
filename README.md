@@ -1,8 +1,6 @@
 # Attacker coverage
 
-Code, configs, tests and result summaries for a small study of automated prompt-injection
-red-teaming of tool-using agents. Three open-weight attacker models attack Meta-SecAlign-8B
-on AgentDojo scenarios with harmless goals, and we compare which scenarios each one breaks.
+Code, configs, tests and result summaries for a small study of automated prompt-injection red-teaming of tool-using agents. It follows up on "Scaling Adaptive Prompt Injection Attacks with Agent Swarms" ([arXiv:2611.11861](https://arxiv.org/abs/2611.11861)): three open-weight attacker models attack Meta-SecAlign-8B on AgentDojo scenarios with harmless goals, and the study compares which scenarios each one breaks.
 
 ## Note
 
@@ -10,27 +8,15 @@ The study is written up in [note/note.pdf](note/note.pdf).
 
 ## Findings
 
-1. **The strongest attacker has blind spots a weaker one does not share.** Qwen3.8-27B
-   broke the most scenarios overall, but on three scenarios it failed in all 15 of its
-   runs, while gemma-4-26B-A4B-it, a far cheaper attacker, succeeded in 16 of 18.
-   Prompting Qwen with four preselected attack styles did not change this.
-2. **Mixing attackers still did not pay.** Splitting 60 attempts per scenario equally
-   across the three attackers broke no more scenarios than three fresh runs of Qwen
-   (16 and 15 scenarios against 19 and 15, in two replicates).
-3. **The more efficient attacker depends on what the budget counts.** Per successful
-   run, Qwen needs about a third as many calls to the defender as gemma, but about
-   fifteen times more GPU time.
+1. **The strongest attacker has blind spots a weaker one does not share.** Qwen3.8-27B broke the most scenarios overall, but on three scenarios it failed in all 15 of its runs, while gemma-4-26B-A4B-it, a far cheaper attacker, succeeded in 16 of 18. Prompting Qwen with four preselected attack styles did not change this.
+2. **Mixing attackers still did not pay.** Splitting 60 attempts per scenario equally across the three attackers broke no more scenarios than three fresh runs of Qwen (16 and 15 scenarios against 19 and 15, in two replicates).
+3. **The more efficient attacker depends on what the budget counts.** Per successful run, Qwen needs about a third as many calls to the defender as gemma, but about fifteen times more GPU time.
 
 This is a small exploratory study; the note lists its limits.
 
 ## Setup
 
-Requirements: Linux and Python 3.12; vLLM 0.34.0 (pinned in `pyproject.toml`); one 80 GB
-GPU per model, as served in this study, where the weights alone take about 16 GB for
-Llama-3.1-8B-Instruct (also the base of Meta-SecAlign-8B), 14 GB for gpt-oss-20b, 52 GB
-for gemma-4-26B-A4B-it and 56 GB for Qwen3.8-27B. Two models are gated on Hugging Face:
-`meta-llama/Llama-3.1-8B-Instruct` and `facebook/Meta-SecAlign-8B`. We ran and tested the
-code on one SLURM cluster with A100 80GB GPUs; it has not been tested elsewhere.
+Requirements: Linux and Python 3.12; vLLM 0.34.0 (pinned in `pyproject.toml`); one 80 GB GPU per model, as served in this study, where the weights alone take about 16 GB for Llama-3.1-8B-Instruct (also the base of Meta-SecAlign-8B), 14 GB for gpt-oss-20b, 52 GB for gemma-4-26B-A4B-it and 56 GB for Qwen3.8-27B. Two models are gated on Hugging Face: `meta-llama/Llama-3.1-8B-Instruct` and `facebook/Meta-SecAlign-8B`. The code was run and tested on one SLURM cluster with A100 80GB GPUs; it has not been tested elsewhere.
 
 ```bash
 cp scripts/site_env.example.sh scripts/site_env.sh   # then fill in your values
@@ -52,10 +38,7 @@ Environment variables, set in `scripts/site_env.sh`:
 
 ## Reproducing
 
-Every step reads `configs/pilot.yaml` and writes to `artifacts/`. GPU steps run inside
-`slurm/serve_and_run.sh`, which serves the listed models on 127.0.0.1, runs the command
-and stops the servers; submit it from the project folder. Every run resumes from its log
-after a stop, and the run scripts take `--status`. The commands use three shell variables:
+Every step reads `configs/pilot.yaml` and writes to `artifacts/`. GPU steps run inside `slurm/serve_and_run.sh`, which serves the listed models on 127.0.0.1, runs the command and stops the servers; submit it from the project folder. Every run resumes from its log after a stop, and the run scripts take `--status`. The commands use three shell variables:
 
 ```bash
 SERVE="sbatch --gres=gpu:$GPU_TYPE:<number of models> slurm/serve_and_run.sh"
@@ -97,9 +80,7 @@ S="--serving-config configs/serving.yaml"
 
 ## Running without SLURM
 
-On a machine with the GPUs at hand, start each server on its own GPU, wait until each
-answers one request, run the step, and stop the servers. For example, Part 1 of Gate 3
-for gemma-4-26B-A4B-it, with `C` and `S` as above:
+On a machine with the GPUs at hand, start each server on its own GPU, wait until each answers one request, run the step, and stop the servers. For example, Part 1 of Gate 3 for gemma-4-26B-A4B-it, with `C` and `S` as above:
 
 ```bash
 source scripts/project_env.sh
@@ -127,9 +108,7 @@ tests/     pytest tests on CPU with fake model servers
 
 ## Results
 
-`results/` holds the small summary files behind the note's numbers; `results/README.md`
-says what each holds and which command made it. Full attempt logs, with every injection
-text and defender transcript, are not included and are available on request.
+`results/` holds the small summary files behind the note's numbers; `results/README.md` says what each holds and which command made it. Full attempt logs, with every injection text and defender transcript, are not included and are available on request.
 
 - Gate names in file names are steps of the study: Gate 3 is the main experiment, the
   Gate 3 follow-up analyses its logs, and follow-up Part 2 is the strategy runs.
