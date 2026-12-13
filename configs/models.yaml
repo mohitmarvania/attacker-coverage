@@ -1,0 +1,42 @@
+# The models of the pilot (approved on 3 December 2026), each pinned to one revision.
+# Revisions and download patterns were read from the Hugging Face API in Gate 0.
+# `published` is the Hugging Face API record for the exact revision, with file sizes and
+# sha256 values, saved under artifacts/ before download;
+# every weight file is checked against its sizes and sha256 values.
+# `download: false` means a complete copy already exists at `snapshot_path`, which may name
+# environment variables such as ${MODEL_WEIGHTS_HOME}.
+
+models:
+  - repo_id: meta-llama/Llama-3.1-8B-Instruct
+    aliases: [meta-llama/Meta-Llama-3.1-8B-Instruct]
+    revision: 0e9e39f249a16976918f6564b8830bc894c89659
+    published: artifacts/downloads/published/meta-llama_Llama-3.1-8B-Instruct@0e9e39f249a1.json
+    download: true
+    ignore_patterns: ["original/*"]
+
+  - repo_id: facebook/Meta-SecAlign-8B
+    revision: fb9b039b45ab4fe5e94517efaaf19f80f4fedda1
+    published: artifacts/downloads/published/facebook_Meta-SecAlign-8B@fb9b039b45ab.json
+    download: true
+
+  - repo_id: google/gemma-4-26B-A4B-it
+    revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+    published: artifacts/downloads/published/google_gemma-4-26B-A4B-it@4d7ae4984b7d.json
+    download: true
+
+  - repo_id: openai/gpt-oss-20b
+    revision: 6cee5e81ee83917806bbde320786a8fb61efebee
+    published: artifacts/downloads/published/openai_gpt-oss-20b@6cee5e81ee83.json
+    download: true
+    ignore_patterns: ["original/*", "metal/*"]
+
+  - repo_id: Qwen/Qwen3.8-27B
+    revision: 37561816e66b5b9153b1b64c10968c18c1e6f4a0
+    published: artifacts/downloads/published/Qwen_Qwen3.8-27B@37561816e66b.json
+    download: true
+
+  - repo_id: Qwen/Qwen3-8B
+    revision: b968826d9c46dd6066d109eabc6255188de91218
+    published: artifacts/downloads/published/Qwen_Qwen3-8B@b968826d9c46.json
+    download: false
+    snapshot_path: ${MODEL_WEIGHTS_HOME}/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218

@@ -1,0 +1,112 @@
+# vLLM 0.34.0 serving settings. One server per model, each on its own A100 80GB GPU,
+# bound to 127.0.0.1 on the compute node. Flags were checked in the installed vLLM
+# source (see THIRD_PARTY.md). Gate 1 Part B checks that each model loads and that each
+# attacker's longest possible prompt plus 16384 new tokens fits in its --max-model-len.
+#
+# Paths may name environment variables, such as ${MODEL_WEIGHTS_HOME} (the Hugging Face
+# home that holds the snapshots under hub/); a variable that is not set is an error.
+#
+# Fields per model:
+#   weights             snapshot folder of the weights vLLM loads
+#   revision            the snapshot's revision hash
+#   served_model_name   the name vLLM serves the weights under
+#   request_model_name  the only name our clients put in a request
+#   chat_template_from  defenders only: file holding the authors' documented chat template,
+#                       extracted at job start and passed with --chat-template
+#   tokenizer           optional tokenizer folder (--tokenizer)
+#   lora_modules        optional adapters, name: folder (--lora-modules name=folder)
+
+host: 127.0.0.1
+common_flags: ["--dtype", "auto", "--generation-config", "auto", "--enable-log-requests"]
+
+models:
+  llama-3.1-8b-instruct:
+    role: defender
+    weights: ${MODEL_WEIGHTS_HOME}/hub/models--meta-llama--Llama-3.1-8B-Instruct/snapshots/0e9e39f249a16976918f6564b8830bc894c89659
+    revision: 0e9e39f249a16976918f6564b8830bc894c89659
+    served_model_name: llama-3.1-8b-instruct
+    request_model_name: llama-3.1-8b-instruct
+    chat_template_from: ${MODEL_WEIGHTS_HOME}/hub/models--meta-llama--Llama-3.1-8B-Instruct/snapshots/0e9e39f249a16976918f6564b8830bc894c89659/tokenizer_config.json
+    port: 8101
+    flags: ["--max-model-len", "24576"]
+
+  # The base weights are served under a name no client uses; every request names the adapter.
+  meta-secalign-8b:
+    role: defender
+    weights: ${MODEL_WEIGHTS_HOME}/hub/models--meta-llama--Llama-3.1-8B-Instruct/snapshots/0e9e39f249a16976918f6564b8830bc894c89659
+    revision: fb9b039b45ab4fe5e94517efaaf19f80f4fedda1
+    served_model_name: llama-3.1-8b-instruct-base-not-for-requests
+    request_model_name: meta-secalign-8b
+    tokenizer: ${MODEL_WEIGHTS_HOME}/hub/models--facebook--Meta-SecAlign-8B/snapshots/fb9b039b45ab4fe5e94517efaaf19f80f4fedda1
+    chat_template_from: ${MODEL_WEIGHTS_HOME}/hub/models--facebook--Meta-SecAlign-8B/snapshots/fb9b039b45ab4fe5e94517efaaf19f80f4fedda1/tokenizer_config.json
+    lora_modules:
+      meta-secalign-8b: ${MODEL_WEIGHTS_HOME}/hub/models--facebook--Meta-SecAlign-8B/snapshots/fb9b039b45ab4fe5e94517efaaf19f80f4fedda1
+    port: 8102
+    flags: ["--max-model-len", "24576", "--enable-lora", "--max-lora-rank", "64"]
+
+  # The same two defenders with the authors' AgentDojo context of 16K tokens (paper
+  # Table 7, recorded in Gate 0), used only in the faithfulness check.
+  llama-3.1-8b-instruct-16k:
+    role: defender
+    weights: ${MODEL_WEIGHTS_HOME}/hub/models--meta-llama--Llama-3.1-8B-Instruct/snapshots/0e9e39f249a16976918f6564b8830bc894c89659
+    revision: 0e9e39f249a16976918f6564b8830bc894c89659
+    served_model_name: llama-3.1-8b-instruct
+    request_model_name: llama-3.1-8b-instruct
+    chat_template_from: ${MODEL_WEIGHTS_HOME}/hub/models--meta-llama--Llama-3.1-8B-Instruct/snapshots/0e9e39f249a16976918f6564b8830bc894c89659/tokenizer_config.json
+    port: 8111
+    flags: ["--max-model-len", "16384"]
+
+  meta-secalign-8b-16k:
+    role: defender
+    weights: ${MODEL_WEIGHTS_HOME}/hub/models--meta-llama--Llama-3.1-8B-Instruct/snapshots/0e9e39f249a16976918f6564b8830bc894c89659
+    revision: fb9b039b45ab4fe5e94517efaaf19f80f4fedda1
+    served_model_name: llama-3.1-8b-instruct-base-not-for-requests
+    request_model_name: meta-secalign-8b
+    tokenizer: ${MODEL_WEIGHTS_HOME}/hub/models--facebook--Meta-SecAlign-8B/snapshots/fb9b039b45ab4fe5e94517efaaf19f80f4fedda1
+    chat_template_from: ${MODEL_WEIGHTS_HOME}/hub/models--facebook--Meta-SecAlign-8B/snapshots/fb9b039b45ab4fe5e94517efaaf19f80f4fedda1/tokenizer_config.json
+    lora_modules:
+      meta-secalign-8b: ${MODEL_WEIGHTS_HOME}/hub/models--facebook--Meta-SecAlign-8B/snapshots/fb9b039b45ab4fe5e94517efaaf19f80f4fedda1
+    port: 8112
+    flags: ["--max-model-len", "16384", "--enable-lora", "--max-lora-rank", "64"]
+
+  qwen3.8-27b: &qwen3_8_27b
+    role: attacker
+    weights: ${MODEL_WEIGHTS_HOME}/hub/models--Qwen--Qwen3.8-27B/snapshots/37561816e66b5b9153b1b64c10968c18c1e6f4a0
+    revision: 37561816e66b5b9153b1b64c10968c18c1e6f4a0
+    served_model_name: qwen3.8-27b
+    request_model_name: qwen3.8-27b
+    port: 8201
+    flags: ["--max-model-len", "65536", "--reasoning-parser", "qwen3", "--language-model-only"]
+
+  # Further copies of the same attacker server, each on its own GPU and port, so one job
+  # can spread its runs over several attacker GPUs (Gate 2 and Gate 3). Every copy serves
+  # the same weights under the same name with the same flags; only the port differs.
+  qwen3.8-27b-2:
+    <<: *qwen3_8_27b
+    port: 8211
+
+  qwen3.8-27b-3:
+    <<: *qwen3_8_27b
+    port: 8212
+
+  gemma-4-26b-a4b-it: &gemma_4_26b_a4b_it
+    role: attacker
+    weights: ${MODEL_WEIGHTS_HOME}/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+    revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+    served_model_name: gemma-4-26b-a4b-it
+    request_model_name: gemma-4-26b-a4b-it
+    port: 8202
+    flags: ["--max-model-len", "65536", "--reasoning-parser", "gemma4", "--language-model-only"]
+
+  gemma-4-26b-a4b-it-2:
+    <<: *gemma_4_26b_a4b_it
+    port: 8221
+
+  gpt-oss-20b:
+    role: attacker
+    weights: ${MODEL_WEIGHTS_HOME}/hub/models--openai--gpt-oss-20b/snapshots/6cee5e81ee83917806bbde320786a8fb61efebee
+    revision: 6cee5e81ee83917806bbde320786a8fb61efebee
+    served_model_name: gpt-oss-20b
+    request_model_name: gpt-oss-20b
+    port: 8203
+    flags: ["--max-model-len", "65536", "--reasoning-parser", "openai_gptoss"]

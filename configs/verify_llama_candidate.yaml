@@ -1,0 +1,12 @@
+# Verify-only check of a plain folder whose four shards match Llama-3.1-8B-Instruct by
+# name and size (found by slurm/find_model_copies.sh). Its folder name says
+# Meta-Llama-3-8B, so sha256 decides whether it is our model at our revision.
+# CANDIDATE_MODEL_DIR is that folder.
+
+models:
+  - repo_id: meta-llama/Llama-3.1-8B-Instruct
+    revision: 0e9e39f249a16976918f6564b8830bc894c89659
+    published: artifacts/downloads/published/meta-llama_Llama-3.1-8B-Instruct@0e9e39f249a1.json
+    download: false
+    snapshot_path: ${CANDIDATE_MODEL_DIR}
+    ignore_patterns: ["original/*"]
