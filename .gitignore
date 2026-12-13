@@ -1,0 +1,18 @@
+# Local environment, caches and temporary files
+.cache/
+.tmp/
+.venv/
+.home/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Output of the runs, written by every step (see README.md)
+artifacts/
+
+# The note's source; the repository carries the built PDF
+note/note.tex
+
+# Site settings with local paths (see scripts/site_env.example.sh)
+scripts/site_env.sh

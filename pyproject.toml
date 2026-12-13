@@ -1,0 +1,32 @@
+[project]
+name = "attacker-coverage"
+version = "0.1.0"
+description = "Per-scenario overlap and matched-budget coverage of prompt-injection attacker models on AgentDojo."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "agentdojo==0.1.35",
+    "vllm==0.34.0",
+    "pyyaml==6.0.4",
+    "openai==3.63.0",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest==9.2.0",
+]
+# Only for scripts/plot_cost_figure.py.
+figure = [
+    "matplotlib==3.11.2",
+]
+
+[build-system]
+requires = ["setuptools==80.10.2"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Pytest's own cache goes with the other temporary files, not in the project root.
+cache_dir = ".tmp/pytest_cache"
