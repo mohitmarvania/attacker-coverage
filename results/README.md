@@ -1,9 +1,16 @@
 # Result summaries
 
-Small summary files of the study, copied from the full output folder by
-`python scripts/publish_results.py`. None is edited by hand. The full attempt logs,
-which hold every injection text and defender transcript, are not published; they are
-available on request.
+These files are copies of the study's summaries, made by `python scripts/publish_results.py`
+and not edited by hand. For publication, machine-specific fields (job ids, node and
+partition names, absolute paths) were removed, and some text fields were reworded. Every
+number is unchanged. The reworded fields are:
+
+- `label` in `gate_3_followup_summary.json` and `followup_part_2_summary.json`;
+- `rule` in `kept_scenarios.json`;
+- the name of the key `refused_or_malformed_share` in `gate_3_summary.json`.
+
+The full attempt logs, which hold every injection text and defender transcript, are not
+published; they are available on request. Details of each change are below.
 
 | File | What it holds | Made by |
 |---|---|---|
