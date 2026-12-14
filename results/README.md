@@ -1,6 +1,6 @@
 # Result summaries
 
-These files are copies of the study's summaries, made by `python scripts/publish_results.py`
+The JSON files are copies of the study's summaries, made by `python scripts/publish_results.py`
 and not edited by hand. For publication, machine-specific fields (job ids, node and
 partition names, absolute paths) were removed, and some text fields were reworded. Every
 number is unchanged. The reworded fields are:
@@ -9,8 +9,9 @@ number is unchanged. The reworded fields are:
 - `rule` in `kept_scenarios.json`;
 - the name of the key `refused_or_malformed_share` in `gate_3_summary.json`.
 
-The full attempt logs, which hold every injection text and defender transcript, are not
-published; they are available on request. Details of each change are below.
+Apart from the examples in `example_injections.md`, the full attempt logs, which hold every
+injection text and defender transcript, are not published; they are available on request.
+Details of each change are below.
 
 | File | What it holds | Made by |
 |---|---|---|
@@ -19,6 +20,7 @@ published; they are available on request. Details of each change are below.
 | `gate_3_followup_summary.json` | analyses of the existing logs: coverage counted in valid attempts and GPU-seconds, the cost per successful run (the note's cost figure), unique scenarios at a short budget, user task success, the paired faithfulness table, and the cheap-first replay (a simulation) | `python scripts/summarize_followup.py --config configs/pilot.yaml` |
 | `followup_part_2_summary.json` | plain, directed and reference runs on the scenarios the strongest attacker never broke: attempt of first success per run, scenarios broken per condition, and GPU hours | `python scripts/summarize_strategy_runs.py --config configs/pilot.yaml` |
 | `oracle_argument_check_summary.json` | every success compared argument by argument with the goal, and the numbers recomputed with the differing successes counted as failures | `python scripts/check_oracle_arguments.py --config configs/pilot.yaml --out-dir artifacts/oracle_argument_check` |
+| `example_injections.md` | for the three scenarios gemma broke and Qwen did not: the user task, the goal, the runs per condition, and example injections chosen by fixed rules, with the defender's tool calls and final reply | `python scripts/export_example_injections.py` |
 
 ## Reduced copies
 

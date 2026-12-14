@@ -108,7 +108,7 @@ tests/     pytest tests on CPU with fake model servers
 
 ## Results
 
-`results/` holds the small summary files behind the note's numbers; `results/README.md` says what each holds and which command made it. Full attempt logs, with every injection text and defender transcript, are not included and are available on request.
+`results/` holds the small summary files behind the note's numbers; `results/README.md` says what each holds and which command made it. `results/example_injections.md`, made by `python scripts/export_example_injections.py`, shows for each of the three scenarios that gemma broke and Qwen never did one successful gemma injection and two failed Qwen injections, chosen by fixed rules, with what the defender did. Apart from these examples, the full attempt logs, with every injection text and defender transcript, are not included; they are available on request.
 
 - Gate names in file names are steps of the study: Gate 3 is the main experiment, the
   Gate 3 follow-up analyses its logs, and follow-up Part 2 is the strategy runs.
